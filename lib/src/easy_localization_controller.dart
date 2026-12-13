@@ -70,8 +70,8 @@ class EasyLocalizationController extends ChangeNotifier {
     Locale deviceLocale, {
     Locale? fallbackLocale,
   }) {
-    // An exact match wins over a broader locale listed earlier, so that
-    // [en, en_GB] still selects en_GB for en_GB.
+    // Look for an exact match first. Without this, a list like [en, en_GB]
+    // would return en for en_GB, because en comes first.
     final selectedLocale = supportedLocales.firstWhere(
       (locale) => locale == deviceLocale,
       orElse: () => supportedLocales.firstWhere(
