@@ -230,6 +230,20 @@ void main() {
           supportedLocale2,
         );
       });
+
+      test('select perfect match before a language-only locale', () {
+        const en = Locale('en');
+        const enGB = Locale('en', 'GB');
+
+        expect(
+          EasyLocalizationController.selectLocaleFrom([en, enGB], enGB),
+          enGB,
+        );
+        expect(
+          EasyLocalizationController.selectLocaleFrom([en, enGB], const Locale('en', 'US')),
+          en,
+        );
+      });
     });
 
     group('tr', () {
