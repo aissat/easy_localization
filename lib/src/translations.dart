@@ -13,7 +13,14 @@ class Translations {
 
     /// If we failed to find the key as a nested key, then fall back
     /// to looking it up like normal.
-    returnValue ??= _translations?[key];
+    if (returnValue == null) {
+      final value = _translations?[key];
+
+      /// Only leaf [String] values are valid translations. A non-string
+      /// value (e.g. a nested object) is not a translation, so we return
+      /// null and let the caller handle it gracefully instead of throwing.
+      if (value is String) returnValue = value;
+    }
 
     return returnValue;
   }
@@ -32,13 +39,16 @@ class Translations {
       if (value is Map<String, dynamic>) value = value[keys[i]];
     }
 
-    /// If we found the value, cache it. If the value is null then
-    /// we're not going to cache it, and returning null instead.
-    if (value != null) {
+    /// Only cache and return leaf [String] values. If the resolved value is
+    /// null (key not found) or a nested object (the key points to a group of
+    /// keys rather than a translation), return null so the caller can handle
+    /// it gracefully instead of throwing a type error.
+    if (value is String) {
       cacheNestedKey(key, value);
+      return value;
     }
 
-    return value;
+    return null;
   }
 
   // bool has(String key) => isNestedKey(key)
