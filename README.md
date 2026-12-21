@@ -101,8 +101,7 @@ Example:
 Add EasyLocalization widget like in example
 
 ```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 void main() async {

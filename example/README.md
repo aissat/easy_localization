@@ -74,8 +74,7 @@ import 'dart:developer';
 
 import 'package:example/lang_view.dart';
 import 'package:example/my_flutter_app_icons.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 void main() async{
@@ -113,11 +112,7 @@ class MyApp extends StatelessWidget {
     log( Intl.defaultLocale.toString(), name: this.toString()+"# Intl.defaultLocale" );
     return MaterialApp(
       title: 'Flutter Demo',
-      localizationsDelegates: [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        EasyLocalization.of(context).delegate,
-      ],
+      localizationsDelegates: context.localizationDelegates,
       supportedLocales: EasyLocalization.of(context).supportedLocales,
       locale: EasyLocalization.of(context).locale,
       theme: ThemeData(
@@ -250,7 +245,7 @@ class _MyHomePageState extends State<MyHomePage> {
 ```dart
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class LanguageView extends StatelessWidget {

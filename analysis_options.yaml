@@ -2,4 +2,5 @@
 analyzer:
   exclude:
     - build/**
+    - example/lib/generated/**
 include: package:flutter_lints/flutter.yaml
