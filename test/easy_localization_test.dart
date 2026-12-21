@@ -282,6 +282,28 @@ void main() {
         );
       });
 
+      test('won\'t fail for a key that points to a nested object', () {
+        // 'gender' holds a map of variants, it is not a leaf translation.
+        expect(
+          Localization.instance.tr('gender'),
+          'gender',
+        );
+      });
+
+      test('won\'t fail for an intermediate nested key', () {
+        // 'nested.super' points to a nested object, not a leaf translation.
+        expect(
+          Localization.instance.tr('nested.super'),
+          'nested.super',
+        );
+      });
+
+      test('exists returns false for a key that points to a nested object',
+          () {
+        expect(Localization.instance.exists('gender'), isFalse);
+        expect(Localization.instance.exists('nested.super'), isFalse);
+      });
+
       test('can resolve linked locale messages', () {
         expect(Localization.instance.tr('linked'), 'this is linked');
       });
