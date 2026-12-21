@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 //import 'package:easy_localization_loader/easy_localization_loader.dart'; // import custom loaders
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'generated/locale_keys.g.dart';
@@ -11,14 +11,14 @@ void main() async {
   await EasyLocalization.ensureInitialized();
 
   runApp(EasyLocalization(
-    supportedLocales: [
+    supportedLocales: const [
       Locale('en', 'US'),
       Locale('ar', 'DZ'),
       Locale('de', 'DE'),
-      Locale('ru', 'RU')
+      Locale('ru', 'RU'),
     ],
     path: 'resources/langs',
-    child: MyApp(),
+    child: const MyApp(),
     // fallbackLocale: Locale('en', 'US'),
     // startLocale: Locale('de', 'DE'),
     // saveLocale: false,
@@ -40,6 +40,8 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -49,21 +51,21 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: MyHomePage(title: 'Easy localization'),
+      home: const MyHomePage(title: 'Easy localization'),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  MyHomePage({Key? key, required this.title}) : super(key: key);
+  const MyHomePage({Key? key, required this.title}) : super(key: key);
 
   final String title;
 
   @override
-  _MyHomePageState createState() => _MyHomePageState();
+  MyHomePageState createState() => MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class MyHomePageState extends State<MyHomePage> {
   int counter = 0;
   bool _gender = true;
 
@@ -83,17 +85,17 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(LocaleKeys.title).tr(),
+        title: const Text(LocaleKeys.title).tr(),
         actions: <Widget>[
           TextButton(
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                    builder: (_) => LanguageView(), fullscreenDialog: true),
+                    builder: (_) => const LanguageView(), fullscreenDialog: true),
               );
             },
-            child: Icon(
+            child: const Icon(
               Icons.language,
               color: Colors.white,
             ),
@@ -104,7 +106,7 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Spacer(
+            const Spacer(
               flex: 1,
             ),
             Text(
@@ -124,25 +126,25 @@ class _MyHomePageState extends State<MyHomePage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                FaIcon(FontAwesomeIcons.male),
+                const FaIcon(FontAwesomeIcons.person),
                 Switch(value: _gender, onChanged: switchGender),
-                FaIcon(FontAwesomeIcons.female),
+                const FaIcon(FontAwesomeIcons.personDress),
               ],
             ),
-            Spacer(
+            const Spacer(
               flex: 1,
             ),
-            Text(LocaleKeys.msg).tr(args: ['aissat', 'Flutter']),
-            Text(LocaleKeys.msg_named)
+            const Text(LocaleKeys.msg).tr(args: ['aissat', 'Flutter']),
+            const Text(LocaleKeys.msg_named)
                 .tr(namedArgs: {'lang': 'Dart'}, args: ['Easy localization']),
-            Text(LocaleKeys.clicked).plural(counter),
+            const Text(LocaleKeys.clicked).plural(counter),
             TextButton(
               onPressed: () {
                 incrementCounter();
               },
-              child: Text(LocaleKeys.clickMe).tr(),
+              child: const Text(LocaleKeys.clickMe).tr(),
             ),
-            SizedBox(
+            const SizedBox(
               height: 15,
             ),
             Text(
@@ -153,16 +155,16 @@ class _MyHomePageState extends State<MyHomePage> {
                     color: Colors.grey.shade900,
                     fontSize: 18,
                     fontWeight: FontWeight.bold)),
-            SizedBox(
+            const SizedBox(
               height: 20,
             ),
             ElevatedButton(
               onPressed: () {
                 context.resetLocale();
               },
-              child: Text(LocaleKeys.reset_locale).tr(),
+              child: const Text(LocaleKeys.reset_locale).tr(),
             ),
-            Spacer(
+            const Spacer(
               flex: 1,
             ),
           ],
@@ -170,7 +172,7 @@ class _MyHomePageState extends State<MyHomePage> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: incrementCounter,
-        child: Text('+1'),
+        child: const Text('+1'),
       ),
     );
   }

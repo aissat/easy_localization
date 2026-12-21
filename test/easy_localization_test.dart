@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_localization/src/easy_localization_controller.dart';
 import 'package:easy_localization/src/localization.dart';
 import 'package:easy_logger/easy_logger.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -668,6 +668,25 @@ void main() {
 
         test('plural', () {
           expect('day'.plural(0), '0 days');
+        });
+      });
+
+      group('text', () {
+        test('tr preserves explicit textScaler', () {
+          const source = Text('test', textScaler: TextScaler.linear(2));
+          expect(source.tr().textScaler, const TextScaler.linear(2));
+        });
+
+        test('tr preserves legacy textScaleFactor', () {
+          // ignore: deprecated_member_use
+          const source = Text('test', textScaleFactor: 2);
+          expect(source.tr().textScaler, const TextScaler.linear(2));
+        });
+
+        test('plural preserves legacy textScaleFactor', () {
+          // ignore: deprecated_member_use
+          const source = Text('day', textScaleFactor: 3);
+          expect(source.plural(1).textScaler, const TextScaler.linear(3));
         });
       });
     });

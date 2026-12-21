@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_localization/src/easy_localization_controller.dart';
 import 'package:easy_logger/easy_logger.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' as sdk_l10n;
+import 'package:material_ui/material_ui.dart';
 
 import 'localization.dart';
 
@@ -235,17 +235,21 @@ class _EasyLocalizationProvider extends InheritedWidget {
   ///
   /// ```dart
   ///   delegates = [
-  ///     delegate
-  ///     GlobalMaterialLocalizations.delegate,
-  ///     GlobalWidgetsLocalizations.delegate,
-  ///     GlobalCupertinoLocalizations.delegate
+  ///     delegate,
+  ///     sdk.GlobalMaterialLocalizations.delegate,
+  ///     ...GlobalMaterialLocalizations.delegates,
   ///   ],
   /// ```
   List<LocalizationsDelegate> get delegates => [
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        // SDK MaterialApp widgets resolve their own MaterialLocalizations type;
+        // material_ui's delegate only covers material_ui widgets.
+        // ignore: deprecated_member_use
+        sdk_l10n.GlobalMaterialLocalizations.delegate,
+        // ignore: deprecated_member_use
+        sdk_l10n.GlobalCupertinoLocalizations.delegate,
+        sdk_l10n.GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// Get List of supported locales

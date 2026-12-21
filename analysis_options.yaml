@@ -1,2 +1,6 @@
 #https://dart.dev/guides/language/analysis-options
+analyzer:
+  exclude:
+    - build/**
+    - example/lib/generated/**
 include: package:flutter_lints/flutter.yaml
