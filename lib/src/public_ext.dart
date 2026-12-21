@@ -6,6 +6,15 @@ import 'package:intl/intl.dart';
 import 'easy_localization_app.dart';
 import 'public.dart' as ez;
 
+TextScaler? _preservedTextScaler(Text text) {
+  if (text.textScaler != null) return text.textScaler;
+  // Older callers can still construct Text with the deprecated parameter;
+  // copying it keeps their explicit scaling after translation.
+  // ignore: deprecated_member_use
+  final legacyScaleFactor = text.textScaleFactor;
+  return legacyScaleFactor == null ? null : TextScaler.linear(legacyScaleFactor);
+}
+
 /// Text widget extension method for access to [tr()] and [plural()]
 /// Example :
 /// ```dart
@@ -35,7 +44,7 @@ extension TextTranslateExtension on Text {
           locale: locale,
           softWrap: softWrap,
           overflow: overflow,
-          textScaler: textScaler,
+          textScaler: _preservedTextScaler(this),
           maxLines: maxLines,
           semanticsLabel: semanticsLabel,
           textWidthBasis: textWidthBasis);
@@ -67,7 +76,7 @@ extension TextTranslateExtension on Text {
           locale: locale,
           softWrap: softWrap,
           overflow: overflow,
-          textScaler: textScaler,
+          textScaler: _preservedTextScaler(this),
           maxLines: maxLines,
           semanticsLabel: semanticsLabel,
           textWidthBasis: textWidthBasis);
@@ -151,6 +160,7 @@ extension BuildContextEasyLocalizationExtension on BuildContext {
   /// ```dart
   ///   delegates = [
   ///     delegate,
+  ///     sdk.GlobalMaterialLocalizations.delegate,
   ///     ...GlobalMaterialLocalizations.delegates,
   ///   ],
   /// ```
