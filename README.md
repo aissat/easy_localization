@@ -571,6 +571,10 @@ print(LocaleKeys.title.tr()); //String
 Text(LocaleKeys.title).tr(); //Widget
 ```
 
+### 🧩 VS Code extension
+
+The community-maintained [Flutter EasyLocalization extension for VS Code](https://marketplace.visualstudio.com/items?itemName=iOSonntag.fluttereasylocalization) extracts a selected string, prompts for its translation in each language file, regenerates `LocaleKeys`, replaces the string with the generated key, and adds missing imports. Source: [iOSonntag/vscode-flutter-easylocalization](https://github.com/iOSonntag/vscode-flutter-easylocalization). The extension is not affiliated with `easy_localization`; the package still powers translation and code generation.
+
 ### ✅ Audit missing keys
 
 If you prefer to not generate keys you can see an audit of your translation keys to see the one present in your app code but not in your translations file by running the audit command.
