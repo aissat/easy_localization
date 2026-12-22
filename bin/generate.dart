@@ -81,6 +81,15 @@ ArgParser _generateArgParser(GenerateOptions? generateOptions) {
     help: 'If true - Skip unnecessary keys of nested objects.',
   );
 
+  parser.addFlag(
+    'doc-comments',
+    abbr: 'd',
+    defaultsTo: false,
+    callback: (bool? x) => generateOptions!.docComments = x,
+    help:
+        'If true - Add the translation text as a doc comment above each key (keys format only).',
+  );
+
   return parser;
 }
 
@@ -92,10 +101,11 @@ class GenerateOptions {
   String? outputFile;
   String? format;
   bool? skipUnnecessaryKeys;
+  bool? docComments;
 
   @override
   String toString() {
-    return 'format: $format sourceDir: $sourceDir sourceFile: $sourceFile outputDir: $outputDir outputFile: $outputFile skipUnnecessaryKeys: $skipUnnecessaryKeys';
+    return 'format: $format sourceDir: $sourceDir sourceFile: $sourceFile outputDir: $outputDir outputFile: $outputFile skipUnnecessaryKeys: $skipUnnecessaryKeys docComments: $docComments';
   }
 }
 
@@ -155,7 +165,8 @@ void generateFile(List<FileSystemEntity> files, Directory outputPath,
       await _writeJson(classBuilder, files);
       break;
     case 'keys':
-      await _writeKeys(classBuilder, files, options.skipUnnecessaryKeys);
+      await _writeKeys(classBuilder, files, options.skipUnnecessaryKeys,
+          options.docComments);
       break;
     // case 'csv':
     //   await _writeCsv(classBuilder, files);
@@ -171,7 +182,7 @@ void generateFile(List<FileSystemEntity> files, Directory outputPath,
 }
 
 Future _writeKeys(StringBuffer classBuilder, List<FileSystemEntity> files,
-    bool? skipUnnecessaryKeys) async {
+    bool? skipUnnecessaryKeys, bool? docComments) async {
   var file = '''
 // DO NOT EDIT. This is code generated via package:easy_localization/generate.dart
 
@@ -185,12 +196,13 @@ abstract class LocaleKeys {
   Map<String, dynamic> translations =
       json.decode(await fileData.readAsString());
 
-  file += _resolve(translations, skipUnnecessaryKeys);
+  file += _resolve(translations, skipUnnecessaryKeys, docComments);
 
   classBuilder.writeln(file);
 }
 
 String _resolve(Map<String, dynamic> translations, bool? skipUnnecessaryKeys,
+    bool? docComments,
     [String? accKey]) {
   var fileContent = '';
 
@@ -214,11 +226,15 @@ String _resolve(Map<String, dynamic> translations, bool? skipUnnecessaryKeys,
         nextAccKey = '$accKey.$key';
       }
 
-      fileContent +=
-          _resolve(translations[key], skipUnnecessaryKeys, nextAccKey);
+      fileContent += _resolve(
+          translations[key], skipUnnecessaryKeys, docComments, nextAccKey);
     }
 
     if (!_preservedKeywords.contains(key)) {
+      if (docComments == true && !ignoreKey) {
+        fileContent += _docComment(translations[key]);
+      }
+
       accKey != null && !ignoreKey
           ? fileContent +=
               '  static const ${accKey.replaceAll('.', '_')}_$key = \'$accKey.$key\';\n'
@@ -229,6 +245,31 @@ String _resolve(Map<String, dynamic> translations, bool? skipUnnecessaryKeys,
   }
 
   return fileContent;
+}
+
+/// Builds the doc comment for a key from its translation.
+///
+/// plural() and gender() keys list the text of each form. Other nested objects
+/// have no text of their own, so they get no comment.
+String _docComment(dynamic translation) {
+  final lines = <String>[];
+
+  if (translation is String) {
+    lines.addAll(const LineSplitter().convert(translation));
+  } else if (translation is Map<String, dynamic>) {
+    for (final entry in translation.entries) {
+      if (_preservedKeywords.contains(entry.key) && entry.value is String) {
+        final text = const LineSplitter().convert(entry.value).join(' ');
+        lines.add('- ${entry.key}: $text');
+      }
+    }
+  }
+
+  // Doc comments are rendered as Markdown, where `<name>` would be read as HTML.
+  return lines
+      .map((line) => '${'  /// $line'.trimRight()}\n')
+      .join()
+      .replaceAll('<', '&lt;');
 }
 
 Future _writeJson(
