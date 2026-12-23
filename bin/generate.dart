@@ -255,22 +255,31 @@ String _docComment(dynamic translation) {
   final lines = <String>[];
 
   if (translation is String) {
-    lines.addAll(const LineSplitter().convert(translation));
+    lines
+        .addAll(const LineSplitter().convert(translation).map(_escapeMarkdown));
   } else if (translation is Map<String, dynamic>) {
     for (final entry in translation.entries) {
       if (_preservedKeywords.contains(entry.key) && entry.value is String) {
         final text = const LineSplitter().convert(entry.value).join(' ');
-        lines.add('- ${entry.key}: $text');
+        lines.add('- ${entry.key}: ${_escapeMarkdown(text)}');
       }
     }
   }
 
-  // Doc comments are rendered as Markdown, where `<name>` would be read as HTML.
-  return lines
-      .map((line) => '${'  /// $line'.trimRight()}\n')
-      .join()
-      .replaceAll('<', '&lt;');
+  return lines.map((line) => '${'  /// $line'.trimRight()}\n').join();
 }
+
+/// Matches what Markdown would not show as it is written: symbols that format
+/// text, `&` when it starts an entity such as `&lt;`, `_` at the edge of a word,
+/// and headings, quotes and lists at the start of a line.
+final _markdownSyntax = RegExp(r'[\\`*~<[\]]|&(?=#?\w+;)'
+    r'|(?<![a-zA-Z0-9])_|_(?![a-zA-Z0-9])'
+    r'|^[#>+=-]|(?<=^\d+)[.)]');
+
+/// Doc comments are rendered as Markdown, so its syntax is escaped to show the
+/// translation as it is written.
+String _escapeMarkdown(String text) =>
+    text.trim().replaceAllMapped(_markdownSyntax, (match) => '\\${match[0]}');
 
 Future _writeJson(
     StringBuffer classBuilder, List<FileSystemEntity> files) async {

@@ -117,12 +117,45 @@ void main() {
 '''));
     });
 
-    test('escapes angle brackets so they are not read as HTML', () async {
-      final keys = await generateKeys({'greeting': 'Hi <name>'}, ['-d']);
+    test('escapes HTML so that the text shows as it is written', () async {
+      final keys = await generateKeys({
+        'greeting': 'Hi <name>',
+        'entity': 'Use &lt;name&gt; & more',
+      }, [
+        '-d'
+      ]);
 
-      expect(keys, contains('''
-  /// Hi &lt;name>
+      expect(keys, contains(r'''
+  /// Hi \<name>
   static const greeting = 'greeting';
+  /// Use \&lt;name\&gt; & more
+  static const entity = 'entity';
+'''));
+    });
+
+    test('escapes Markdown so that the text shows as it is written', () async {
+      final keys = await generateKeys({
+        'inline': r'Save *now* or `[later]` ~ _never_ in C:\dir',
+        'untouched': 'snake_case_name, 5 - 3 = 2 #tag {name} @:other_key',
+        'blocks': '# Title\n- item\n1. First\n> quote',
+        'count': {'one': '*one* day', 'other': '{} *days*'},
+      }, [
+        '-d'
+      ]);
+
+      expect(keys, contains(r'''
+  /// Save \*now\* or \`\[later\]\` \~ \_never\_ in C:\\dir
+  static const inline = 'inline';
+  /// snake_case_name, 5 - 3 = 2 #tag {name} @:other_key
+  static const untouched = 'untouched';
+  /// \# Title
+  /// \- item
+  /// 1\. First
+  /// \> quote
+  static const blocks = 'blocks';
+  /// - one: \*one\* day
+  /// - other: {} \*days\*
+  static const count = 'count';
 '''));
     });
 
