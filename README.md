@@ -505,6 +505,7 @@ Code generation supports only json files, for more information run in terminal `
 | --output-file                | -o    | codegen_loader.g.dart | Output file name                                                            |
 | --format                     | -f    | json                  | Support json or keys formats                                                |
 | --[no-]skip-unnecessary-keys | -u    | false                 | Ignores keys defining nested object except for pluarl(), gender() keywords. |
+| --[no-]doc-comments          | -d    | false                 | Adds the translation text as a doc comment above each key (keys format).    |
 
 ### 🔌 Localization asset loader class
 
@@ -569,6 +570,22 @@ How to use generated keys:
 print(LocaleKeys.title.tr()); //String
 //or
 Text(LocaleKeys.title).tr(); //Widget
+```
+
+To see the translation when you hover over a key in your editor, add `--doc-comments` and choose the language to show with `--source-file`:
+
+```
+flutter pub run easy_localization:generate -f keys -o locale_keys.g.dart -s en.json --doc-comments
+```
+
+```dart
+abstract class LocaleKeys {
+  /// Hello
+  static const title = 'title';
+  /// - one: You clicked {} time!
+  /// - other: You clicked {} times!
+  static const clicked = 'clicked';
+}
 ```
 
 ### 🧩 VS Code extension
