@@ -142,12 +142,15 @@ void handleLangFiles(GenerateOptions options) async {
   }
 }
 
+/// Lists the contents of [dir] sorted by name, because the order they are
+/// listed in depends on the file system.
 Future<List<FileSystemEntity>> dirContents(Directory dir) {
   var files = <FileSystemEntity>[];
   var completer = Completer<List<FileSystemEntity>>();
   var lister = dir.list(recursive: false);
   lister.listen((file) => files.add(file),
-      onDone: () => completer.complete(files));
+      onDone: () => completer
+          .complete(files..sort((a, b) => a.path.compareTo(b.path))));
   return completer.future;
 }
 
