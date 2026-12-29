@@ -481,6 +481,27 @@ void main() async {
         });
       },
     );
+    testWidgets(
+      '[EasyLocalization] unsupported startLocale uses fallbackLocale',
+      (WidgetTester tester) async {
+        await tester.runAsync(() async {
+          await tester.pumpWidget(EasyLocalization(
+            path: '../../i18n',
+            startLocale: const Locale('fr', 'FR'),
+            fallbackLocale: const Locale('ar', 'DZ'),
+            supportedLocales: const [Locale('en', 'US'), Locale('ar', 'DZ')],
+            child: const MyApp(),
+          ));
+          await tester.idle();
+          await tester.pump(const Duration(seconds: 2));
+          // The async delegator load will require build on the next frame. Thus, pump
+          await tester.pump();
+
+          expect(find.byType(ErrorWidget), findsNothing);
+          expect(EasyLocalization.of(_context)!.locale, const Locale('ar', 'DZ'));
+        });
+      },
+    );
   });
 
   group('SharedPreferences saveLocale', () {

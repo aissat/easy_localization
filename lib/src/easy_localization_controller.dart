@@ -43,7 +43,11 @@ class EasyLocalizationController extends ChangeNotifier {
     if (forceLocale != null) {
       _locale = forceLocale;
     } else if (_savedLocale == null && startLocale != null) {
-      _locale = _getFallbackLocale(supportedLocales, startLocale);
+      _locale = selectLocaleFrom(
+        supportedLocales,
+        startLocale,
+        fallbackLocale: fallbackLocale,
+      );
       EasyLocalization.logger('Start locale loaded ${_locale.toString()}');
     }
     // If saved locale then get
